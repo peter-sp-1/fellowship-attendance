@@ -14,8 +14,19 @@ dotenv.config();
 const app = express();
 connectDB();
 
-// ✅ CORS: allow requests from configured frontend and localhost during development
-const allowedOrigins = [process.env.FRONTEND_URL, 'http://localhost:3000', 'https://fellowship-attendance.vercel.app'].filter(Boolean);
+// Allow configured frontend origins and localhost during development.
+const configuredOrigins = [process.env.FRONTEND_URL, process.env.CORS_ORIGINS]
+  .filter(Boolean)
+  .flatMap((origins) => origins.split(","))
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+const allowedOrigins = [
+  ...new Set([
+    ...configuredOrigins,
+    "http://localhost:3000",
+    "https://nifesapp.vercel.app"
+  ])
+];
 app.use(cors({
   origin: function (origin, callback) {
     // allow requests with no origin (like curl, Postman)
@@ -23,7 +34,7 @@ app.use(cors({
     if (allowedOrigins.indexOf(origin) !== -1) {
       return callback(null, true);
     }
-    return callback(new Error('CORS policy: Origin not allowed'));
+    return callback(new Error(`CORS policy: Origin not allowed (${origin})`));
   }
 }));
 

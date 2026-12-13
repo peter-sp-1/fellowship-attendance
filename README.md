@@ -240,9 +240,9 @@ For Render or another Node host:
 - **Root directory:** project root
 - **Runtime:** Node.js
 - **Required environment variable:** `MONGODB_URI` (recommended for persistent production data)
-- **Recommended environment variables:** `FRONTEND_URL`, `PORT`
+- **Recommended environment variables:** `FRONTEND_URL`, `CORS_ORIGINS`, `PORT`
 
-Set `FRONTEND_URL` to the frontend's public origin so CORS accepts frontend requests.
+Set `FRONTEND_URL` to the primary frontend's public origin; it is also used to build attendance links. If the frontend has additional deployment origins, set `CORS_ORIGINS` to a comma-separated list of their exact origins (scheme and hostname, without a path). CORS origins are matched exactly.
 
 ### Frontend
 
@@ -276,7 +276,7 @@ npm run start
 
 ### CORS origin rejected
 
-Confirm that the frontend origin exactly matches `FRONTEND_URL`, and restart the backend after changing it. Local development allows `http://localhost:3000`.
+Check the rejected origin in the Render logs, then add the frontend's exact public origin to `FRONTEND_URL` or the comma-separated `CORS_ORIGINS` environment variable in Render. Include the scheme (for example, `https://`) and hostname, but no path. Redeploy or restart the backend after changing it. Local development allows `http://localhost:3000`.
 
 ### The frontend still uses the wrong API
 
